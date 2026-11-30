@@ -148,11 +148,12 @@ COMMENTS = {
     "reel": "🧩 퀴즈 정답은 댓글로 1 또는 2! 토요일 12시에 정답 공개해요\n📌 팔로우하면 차트 퀴즈와 투자 공부 릴스를 받아볼 수 있어요\n💬 모의투자 앱이 궁금하면 캡션의 키워드를 댓글로 남겨 주세요, DM으로 보내 드려요",
 }
 # 2026-11-22: 인스타를 '그날의 기록 | 1분 실화'(유튜브 쇼츠와 같은 영상)로 바꿈
-COMMENTS["history"] = ("📌 매주 월·수·금 저녁 5시 30분, 기록에 남은 실화를 올려요. 팔로우해 두면 놓치지 않아요\n"
-                       "🎬 이번 주 3편을 이어 보는 본편은 토요일 낮 12시, 유튜브 「그날의 기록 | 1분 실화」에서 (프로필 링크)\n"
-                       "💬 다음에 듣고 싶은 사건이나 전설을 댓글로 알려 주세요")
+COMMENTS["history"] = ("🎬 본편이 궁금하면 👉 프로필(@geunal.record.kr)을 눌러 유튜브 링크로 이동하세요! 「그날의 기록 | 1분 실화」 채널에 전체 이야기가 있어요\n"
+                       "📌 매주 월·수·금 저녁 5시 30분, 기록에 남은 실화를 올려요. 팔로우해 두면 놓치지 않아요\n"
+                       "💬 다음에 듣고 싶은 사건이나 전설을 댓글로 알려 주세요")  # 2026-11-30 사용자: 본편은 이미 공개 → 프로필 눌러 이동 유도
 # 2026-11-27 사용자: 쇼츠·릴스 설명·댓글에 본편 시간·채널 안내가 없음 → 이미 올린 릴스에 본편 안내 댓글
-HISTORY_CTA = os.environ.get("HISTORY_CTA_TEXT") or "🎬 본편이 궁금하면 👉 프로필에 있는 유튜브 링크를 눌러 주세요! 「그날의 기록 | 1분 실화」에서 전체 이야기를 볼 수 있어요"
+HISTORY_CTA = os.environ.get("HISTORY_CTA_TEXT") or "🎬 본편이 궁금하면 👉 프로필(@geunal.record.kr)을 눌러 유튜브 링크로 이동하세요! 「그날의 기록 | 1분 실화」 채널에 전체 이야기가 있어요"
+OLD_CTA = ("토요일 낮 12시", "프로필에 있는 유튜브 링크를 눌러")  # 예전 본편 안내 문구
 WHAT = ""
 
 
@@ -307,8 +308,13 @@ def main() -> None:
         since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=int(os.environ.get("CTA_DAYS", "7")))
         for m in call("GET", f"{uid()}/media", fields="id,caption,timestamp,permalink,media_product_type", limit=12).get("data", []):
             if dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < since or m.get("media_product_type") != "REELS": continue
-            mine = call("GET", f"{m['id']}/comments", fields="text").get("data", [])
-            if any("프로필에 있는 유튜브" in (c.get("text") or "") for c in mine): print(m.get("permalink"), "이미 있음"); continue
+            mine = call("GET", f"{m['id']}/comments", fields="id,text").get("data", [])
+            for c in mine:  # 2026-11-30 사용자: '토요일 낮 12시 본편' 옛 안내 댓글은 지움 (본편은 이미 공개)
+                if any(k in (c.get("text") or "") for k in OLD_CTA):
+                    try: call("DELETE", c["id"]); print(m.get("permalink"), "옛 안내 댓글 지움")
+                    except SystemExit as e: print(f"[지우기 실패] {e}")
+            mine = [c for c in mine if not any(k in (c.get("text") or "") for k in OLD_CTA)]
+            if any("프로필(@geunal.record.kr)을 눌러" in (c.get("text") or "") for c in mine): print(m.get("permalink"), "이미 있음"); continue
             tg = os.environ.get("CTA_TAGS") or tags_of(m.get("caption") or ""); text = HISTORY_CTA + (f"\n\n{tg}" if tg else "")
             try: call("POST", f"{m['id']}/comments", message=text); print(m.get("permalink"), "본편 안내 댓글 달았음")
             except SystemExit as e: print(m.get("permalink"), f"[댓글 실패] {e}")
