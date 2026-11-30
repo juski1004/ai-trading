@@ -9,6 +9,8 @@ on:
       date: { description: "YYYY-MM-DD (비우면 오늘)", default: "" }
       force: { description: "중복 확인 없이 올리기", type: boolean, default: false }
       cta: { description: "올리지 않고, 최근 릴스에 본편 안내 댓글만 달기", type: boolean, default: false }
+      cta_days: { description: "본편 안내 댓글: 최근 며칠 릴스", default: "7" }
+      cta_tags: { description: "본편 안내 댓글 끝 해시태그 (비우면 캡션 것)", default: "" }
   schedule:
     - cron: "30,45 8 * * 1,3,5"
 
@@ -35,6 +37,8 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CTA_DAYS: ${{ inputs.cta_days }}
+          CTA_TAGS: ${{ inputs.cta_tags }}
         run: python tools/ig_publish.py history-cta
       - name: 영상을 사이트에 올리기
         if: ${{ !inputs.cta }}

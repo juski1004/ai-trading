@@ -152,7 +152,7 @@ COMMENTS["history"] = ("📌 매주 월·수·금 저녁 5시 30분, 기록에 �
                        "🎬 이번 주 3편을 이어 보는 본편은 토요일 낮 12시, 유튜브 「그날의 기록 | 1분 실화」에서 (프로필 링크)\n"
                        "💬 다음에 듣고 싶은 사건이나 전설을 댓글로 알려 주세요")
 # 2026-11-27 사용자: 쇼츠·릴스 설명·댓글에 본편 시간·채널 안내가 없음 → 이미 올린 릴스에 본편 안내 댓글
-HISTORY_CTA = "🎬 이번 주 실화 3편을 이어 보는 본편은 토요일 낮 12시, 유튜브 「그날의 기록 | 1분 실화」에서 볼 수 있어요 (프로필 링크)"
+HISTORY_CTA = os.environ.get("HISTORY_CTA_TEXT") or "🎬 본편이 궁금하면 👉 프로필에 있는 유튜브 링크를 눌러 주세요! 「그날의 기록 | 1분 실화」에서 전체 이야기를 볼 수 있어요"
 WHAT = ""
 
 
@@ -304,12 +304,12 @@ def main() -> None:
         return
 
     if a.what == "history-cta":  # 최근 7일 릴스 중 본편 안내 댓글이 없는 것에 달기
-        since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+        since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=int(os.environ.get("CTA_DAYS", "7")))
         for m in call("GET", f"{uid()}/media", fields="id,caption,timestamp,permalink,media_product_type", limit=12).get("data", []):
             if dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < since or m.get("media_product_type") != "REELS": continue
             mine = call("GET", f"{m['id']}/comments", fields="text").get("data", [])
-            if any("본편" in (c.get("text") or "") for c in mine): print(m.get("permalink"), "이미 있음"); continue
-            tg = tags_of(m.get("caption") or ""); text = HISTORY_CTA + (f"\n\n{tg}" if tg else "")
+            if any("프로필에 있는 유튜브" in (c.get("text") or "") for c in mine): print(m.get("permalink"), "이미 있음"); continue
+            tg = os.environ.get("CTA_TAGS") or tags_of(m.get("caption") or ""); text = HISTORY_CTA + (f"\n\n{tg}" if tg else "")
             try: call("POST", f"{m['id']}/comments", message=text); print(m.get("permalink"), "본편 안내 댓글 달았음")
             except SystemExit as e: print(m.get("permalink"), f"[댓글 실패] {e}")
         return
