@@ -383,7 +383,7 @@ def ledger() -> dict:
             "worst_week": min((w["ret"] for w in wd), default=None)}
     return {"made": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "summary": summ,
             "weeks": weeks[::-1], "fresh": fresh_rows[::-1][:40],
-            "rule": "추천 진입가에 비중대로 샀다고 가정. 손절가에 닿으면 손절, 익절가에 닿으면 익절, 아니면 주간 추천은 금요일 종가·새 추천은 5거래일째 종가에 매도. 수수료·세금 제외. 참고용 모의 성적."}
+            "rule": "추천 진입가에 비중대로 샀다고 가정. 손절가에 닿으면 손절, 익절가에 닿으면 익절, 아니면 금요일 종가에 매도. 수수료·세금 제외. 참고용 모의 성적."}
 
 
 def ledger_md(L: dict) -> str:
@@ -394,8 +394,6 @@ def ledger_md(L: dict) -> str:
         out.append(f"- 종목별 적중 {s['pick_hit']}/{s['pick_n']} · 같은 기간 코스피 누적 {s['kospi_cum']:+.2f}% (코스피보다 나은 주 {s['beat_weeks']}/{s['weeks']})")
     else:
         out.append("- 아직 끝난 주가 없어요 (첫 결과는 금요일 오후 보고)")
-    if s["fresh_n"]:
-        out.append(f"- 새 추천(5거래일) 적중 {s['fresh_hit']}/{s['fresh_n']} · 평균 {s['fresh_avg']:+.2f}%")
     return "\n".join(out)
 
 
@@ -434,9 +432,7 @@ def app(slot: str, say_file: str, day: str | None = None) -> str:
         if slot == "pm" and wd == 4: md += "\n" + ledger_md(L)
     except Exception as e:
         print(f"[모의 성적 실패] {type(e).__name__}: {str(e)[:120]}")
-    md += "\n" + fresh(day, slot)
-    tr = fresh_track(day, slot)
-    if tr: md += "\n" + tr
+    # 2026-11-30 사용자: '보고마다 새 추천'은 없앰 → 월요일 주간 추천만
     say = auto_say(slot, md) if say_file == "auto" else [l.strip() for l in Path(say_file).read_text(encoding="utf-8").splitlines() if l.strip()]
     title = ("오전 보고 · 미국장 마감과 뉴스" + (" · 이번 주 추천 종목" if wd == 0 else "")) if slot == "am" else \
             ("오후 보고 · 한국장 마감" + (" · 이번 주 추천 결과" if wd == 4 else ""))

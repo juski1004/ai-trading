@@ -90,12 +90,20 @@
       [s.weeks ? s.win_rate >= 55 : null, "주간 성공률 55% 이상", s.weeks ? `지금 ${s.win_rate}% (${s.weeks}주 중 ${s.win_weeks}주 수익)` : "첫 주 결과 대기 (금요일 오후)"],
       [s.weeks ? s.cum > s.kospi_cum : null, "누적 수익이 같은 기간 코스피보다 높음", s.weeks ? `추천 ${pct(s.cum)} vs 코스피 ${pct(s.kospi_cum)}` : "첫 주 결과 대기"],
       [s.weeks ? s.worst_week >= -5 : null, "가장 나빴던 주도 -5% 안쪽", s.weeks ? `최악의 주 ${pct(s.worst_week)}` : "첫 주 결과 대기"],
-      [s.fresh_n >= 10 ? (s.fresh_hit / s.fresh_n) >= 0.55 : null, "보고마다 새 추천도 55% 이상 적중 (10종목 이상)", s.fresh_n ? `지금 ${s.fresh_hit}/${s.fresh_n} · 평균 ${pct(s.fresh_avg)}` : "5거래일 지나면 집계"],
     ];
     const pass = items.filter(x => x[0] === true).length;
-    const list = `<div class="card"><p class="sub">5개를 모두 통과하기 전엔 실제 돈을 넣지 마세요. 통과해도 처음엔 잃어도 괜찮은 소액부터예요.</p><ul class="tk-cks">${items.map(x => chk(...x)).join("")}</ul></div>`;
-    return `<section class="card"><div class="tk-h"><h2>실전 투자, 언제 해도 될까?</h2><b>${pass}/5</b></div>
-      <div class="tk-bar"><i style="width:${pass * 20}%"></i></div><p class="sub">${pass === 5 ? "소액으로 시작해 볼 만해요" : "아직 지켜볼 때예요"} · ${window.Pop ? Pop.link("기준 5가지 보기", "실전 투자 기준", list) : ""}</p></section>`;
+    const list = `<div class="card"><p class="sub">4개를 모두 통과하기 전엔 실제 돈을 넣지 마세요. 통과해도 처음엔 잃어도 괜찮은 소액부터예요.</p><ul class="tk-cks">${items.map(x => chk(...x)).join("")}</ul></div>`;
+    return `<section class="card"><div class="tk-h"><h2>실전 투자, 언제 해도 될까?</h2><b>${pass}/4</b></div>
+      <div class="tk-bar"><i style="width:${pass * 25}%"></i></div><p class="sub">${pass === 4 ? "소액으로 시작해 볼 만해요" : "아직 지켜볼 때예요"} · ${window.Pop ? Pop.link("기준 4가지 보기", "실전 투자 기준", list) : ""}</p></section>`;
+  }
+
+  /* 2026-11-30 사용자: 지난 주 투자 결과를 주마다 한 줄로 (월요일 진입 → 금요일 종가), 누르면 그 주 주문서·결과 */
+  function pastCard(weeks, cap) {
+    if (!weeks.length) return "";
+    const row = w => { const P = plan(w.picks, cap);
+      const inner = `<span class="tk-rn"><b>${md(w.monday)}(월) ~ ${md(w.friday)}(금)</b><small>${w.picks.map(p => esc(p.name)).join("·")}${w.kospi != null ? ` · 코스피 ${pct(w.kospi)}` : ""}</small></span><span class="tk-rp ${cls(P.pnl)}"><b>${sw(P.pnl)}원</b><small>${pct(P.ret)}</small></span>`;
+      return window.Pop ? Pop.btn("", `${md(w.monday)} 주 결과`, "", weekCard(w, cap)).replace(/<button class="tl"([^>]*)>[\s\S]*<\/button>$/, `<button class="tl tk-rowb"$1>${inner}</button>`) : weekCard(w, cap); };
+    return `<section class="card"><h2>지난 주 결과</h2><p class="sub">월요일 추천대로 샀다면 금요일 종가까지 · 눌러서 주문서 보기</p><div class="tk-rows">${weeks.map(row).join("")}</div></section>`;
   }
 
   function freshCard(fresh, cap) {
@@ -136,7 +144,7 @@
         ${stat("누적 손익", s.weeks ? sw(cap * s.cum / 100) + "원" : "-", s.weeks ? `${won(cap)}원 기준` : "", cls(s.cum))}
         ${stat("코스피보다 나은 주", s.weeks ? `${s.beat_weeks}/${s.weeks}` : "-", "")}
       </div></section>`;
-    const empty = !weeks.length && !fresh.length ? `<div class="card"><h2>아직 기록이 없어요</h2><p class="sub">월요일 오전 보고의 추천부터 쌓여요.</p></div>` : "";
+    const empty = !weeks.length ? `<div class="card"><h2>아직 기록이 없어요</h2><p class="sub">월요일 오전 보고의 추천부터 쌓여요.</p></div>` : "";
     return `<style>
       .tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
       .tk-stat{background:#f6f5ff;border-radius:14px;padding:12px}
@@ -167,10 +175,10 @@
       .tk-ck>span{font-size:16px;line-height:1.2}
       .tk-rows{margin-top:10px;display:flex;flex-direction:column;gap:6px}
       .tl.tk-rowb{justify-content:space-between;min-height:0;padding:10px 12px}
-      .tk-rn small,.tk-rp small{display:block;font-size:11.5px;color:var(--muted)}.tk-rp{text-align:right}.tk-rp b{font-size:14px}
+      .tk-rn small,.tk-rp small{display:block;font-size:11.5px;color:var(--muted)}.tk-rp{text-align:right;flex:none;margin-left:8px}.tk-rp b{font-size:14px;white-space:nowrap}
       .tk-mini{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tk-mini:last-of-type{border-bottom:0}
       .tk-mini small{display:block;font-size:11.5px;color:var(--muted)}.tk-mini span:last-child{text-align:right}
-    </style>${top}${weeks.map(w => weekCard(w, cap)).join("")}${trustCard(s)}${freshCard(fresh, cap)}${empty}
+    </style>${top}${weeks.length ? weekCard(weeks[0], cap) : ""}${pastCard(weeks.slice(1), cap)}${trustCard(s)}${empty}
     <p class="sub" style="margin:14px 4px 90px;text-align:center">${window.Pop ? Pop.link("📌 잃지 않는 습관", "잃지 않는 습관", rulesCard()) + " · " + Pop.link("계산 방법", "계산 방법", `<div class="card"><p class="sub" style="font-size:14px;line-height:1.6">${esc(T.rule || "")} 손절·익절이 같은 날 둘 다 닿으면 손절로 계산.${T.made ? ` · 계산 ${esc(T.made)}` : ""}</p></div>`) : ""}</p>`;
   }
 
@@ -190,7 +198,6 @@
     load(); if (!T) return "";
     const code = String(sym).split(".")[0], rows = [];
     (T.weeks || []).forEach(w => w.picks.forEach(p => { if (p.code === code) rows.push({ when: `${md(w.monday)} 주간 추천`, ...p }); }));
-    (T.fresh || []).forEach(p => { if (p.code === code) rows.push({ when: `${md(p.date)} ${p.slot === "am" ? "오전" : "오후"} 새 추천`, ...p }); });
     if (!rows.length) return "";
     return `<section class="card"><h2>본부장 추천 기록</h2><p class="sub">이 종목을 추천했던 때와 모의 결과</p>
       <table class="tk-t" style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px"><tbody>${rows.map(r => `<tr><td style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${r.when}</b><div class="sub">진입 ${won(r.entry)} · 손절 ${won(r.stop)} · 익절 ${won(r.target)}</div></td>
