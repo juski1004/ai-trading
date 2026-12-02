@@ -325,7 +325,8 @@ def main() -> None:
         j = try_json(f"{day}/reel.json", base)
         if not j.get("caption"): skip(f"{day} 그날의 기록 릴스 없음")
         if not a.force and already_posted(j["caption"], reel=True): skip("이미 올림")
-        post_reel(f"{base}{day}/reel.mp4", None, j["caption"])
+        # 12/2 사용자: 인스타 목록 첫 화면에 제목이 크게 보이게 → 표지 그림(reel.jpg)이 있으면 같이 올림
+        post_reel(f"{base}{day}/reel.mp4", f"{base}{day}/reel.jpg" if j.get("cover") else None, j["caption"])
         return
 
     if a.what == "check":
