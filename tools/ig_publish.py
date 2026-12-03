@@ -376,7 +376,7 @@ def main() -> None:
         print(f"@{me.get('username')} · 팔로워 {me.get('followers_count')} · 게시물 {me.get('media_count')}")
         since = dt.datetime.now(KST) - dt.timedelta(days=int(a.date or 14))
         items = call("GET", f"{uid()}/media", limit=50,
-                     fields="id,timestamp,media_type,media_product_type,like_count,comments_count,caption,permalink").get("data", [])
+                     fields="id,timestamp,media_type,media_product_type,like_count,comments_count,caption,permalink,thumbnail_url").get("data", [])
         print("날짜(KST)|종류|좋아요|댓글|조회|도달|저장|공유|캡션")
         for m in items:
             t = dt.datetime.strptime(m["timestamp"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc).astimezone(KST)
@@ -392,6 +392,7 @@ def main() -> None:
             print(f"{t:%m-%d %H:%M}|{m.get('media_product_type') or m.get('media_type')}|{m.get('like_count')}|"
                   f"{m.get('comments_count')}|{ins.get('views','-')}|{ins.get('reach','-')}|{ins.get('saved','-')}|"
                   f"{ins.get('shares','-')}|{cap}")
+            if m.get("thumbnail_url"): print(f"   표지: {m['thumbnail_url']}")   # 12/3: 표지가 제대로 바뀌었는지 확인용
         return
 
     if a.what in ("cards", "cardsreel"):
