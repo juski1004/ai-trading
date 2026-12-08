@@ -11,8 +11,8 @@ test("평일: 16:10·16:50 데이터만, 장마감 릴스 없음", () => {
   assert.deepEqual(plan(kst("2026-11-08T06:40:00")), []);                                  // 주말은 없음
   assert.deepEqual(plan(kst("2026-11-02T07:10:00")), [{ kind: "report", slot: "am" }]);   // 월: 이번 주 추천
   assert.deepEqual(plan(kst("2026-11-06T16:40:00")), [{ kind: "report", slot: "pm" }]);   // 금: 이번 주 결과
-  assert.deepEqual(plan(kst("2026-11-03T07:10:00")), []);                                  // 화~금 오전 보고 없음
-  assert.deepEqual(plan(kst("2026-11-03T16:40:00")), []);                                  // 월~목 오후 보고 없음
+  assert.deepEqual(plan(kst("2026-11-03T07:10:00")), [{ kind: "report", slot: "am" }]);   // 화: 매일 오전 보고
+  assert.deepEqual(plan(kst("2026-11-03T16:40:00")), [{ kind: "report", slot: "pm" }]);   // 화: 매일 오후 보고
 });
 test("월·수·금 17:30·17:40 그날의 기록 릴스, 주식연구소 릴스는 중단", () => {
   assert.deepEqual(plan(kst("2026-11-02T17:30:00")), [{ kind: "hreel" }]);   // 월
