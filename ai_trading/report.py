@@ -209,7 +209,24 @@ def load_picks(monday: str) -> list[dict]:
 
 
 def picks(monday: str, n: int = 3) -> str:
-    """AI 점수 높은 순, 위험 '높음' 제외, 3종목. 진입가 = 지금(월요일 장 전이면 직전 거래일 종가) 가격."""
+    """2026-12-08 사용자: 스스로 학습한 규칙(ai_trading/learn.py, 금요일마다 다시 학습)으로 추천. 실패하면 예전 방식."""
+    try:
+        from .learn import pick_rows, study_md
+        rows, st = pick_rows(n)
+        if rows:
+            for r, w in zip(rows, [40, 30, 30][:len(rows)]): r["weight"] = w
+            PICKS.mkdir(parents=True, exist_ok=True)
+            (PICKS / f"{monday}.json").write_text(json.dumps({"monday": monday, "picks": rows, "rule": rows[0]["rule"]}, ensure_ascii=False, indent=1), encoding="utf-8")
+            out = [f"## 이번 주 추천 종목 ({monday} 주 · 스스로 학습한 규칙: {rows[0]['rule']})"]
+            for r in rows:
+                out.append(f"- **{pick_line(r)}** · 예상 {r['expect']}")
+                out += [f"  - {w}" for w in r["why"]]
+            if st.get("kospi_vol20", 0) >= 2.5:
+                out.append(f"- ⚠️ 코스피 변동성 경보(최근 20일 하루 평균 {st['kospi_vol20']:.1f}% 흔들림): 계획한 금액의 절반만, 손절가는 꼭 지키기")
+            out.append("- 진입은 월요일 시가 근처. 월요일에 갭으로 크게 오르며 시작하면(+3% 이상) 그 종목은 쫓아가지 않기")
+            return "\n".join(out)
+    except Exception as e:
+        print(f"[학습 추천 실패 → 예전 방식] {type(e).__name__}: {str(e)[:160]}")
     sc = scores()["stocks"]
     cand = [s for s in sorted(sc.values(), key=lambda s: -s["score"]) if s.get("risk", {}).get("level") != "높음" and s["score"] > 0
             and (expert(s["code"]) or {}).get("stage") != 4][:n]   # 와인스타인 4단계(하락 추세)는 빼기
@@ -432,6 +449,12 @@ def app(slot: str, say_file: str, day: str | None = None) -> str:
         if slot == "pm" and wd == 4: md += "\n" + ledger_md(L)
     except Exception as e:
         print(f"[모의 성적 실패] {type(e).__name__}: {str(e)[:120]}")
+    try:   # 2026-12-08 사용자: 금요일마다 그 주 결과까지 넣어 스스로 다시 학습 → 다음 월요일 추천 규칙
+        if slot == "pm" and wd == 4:
+            from .learn import study
+            md += "\n" + study()
+    except Exception as e:
+        print(f"[학습 실패] {type(e).__name__}: {str(e)[:120]}")
     # 2026-11-30 사용자: '보고마다 새 추천'은 없앰 → 월요일 주간 추천만
     say = auto_say(slot, md) if say_file == "auto" else [l.strip() for l in Path(say_file).read_text(encoding="utf-8").splitlines() if l.strip()]
     title = ("오전 보고 · 미국장 마감과 뉴스" + (" · 이번 주 추천 종목" if wd == 0 else "")) if slot == "am" else \
