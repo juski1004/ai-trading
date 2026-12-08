@@ -457,8 +457,9 @@ def app(slot: str, say_file: str, day: str | None = None) -> str:
         print(f"[학습 실패] {type(e).__name__}: {str(e)[:120]}")
     # 2026-11-30 사용자: '보고마다 새 추천'은 없앰 → 월요일 주간 추천만
     say = auto_say(slot, md) if say_file == "auto" else [l.strip() for l in Path(say_file).read_text(encoding="utf-8").splitlines() if l.strip()]
-    title = ("오전 보고 · 미국장 마감과 뉴스" + (" · 이번 주 추천 종목" if wd == 0 else "")) if slot == "am" else \
-            ("오후 보고 · 한국장 마감" + (" · 이번 주 추천 결과" if wd == 4 else ""))
+    # 2026-12-08 사용자: 보고는 주 2번 — 월요일 장 시작 전 '이번 주 추천입니다', 금요일 마감 후 '이번 주 결과 보고입니다'
+    title = ("이번 주 추천입니다" if wd == 0 else "오전 보고 · 미국장 마감과 뉴스") if slot == "am" else \
+            ("이번 주 결과 보고입니다" if wd == 4 else "오후 보고 · 한국장 마감")
     j = {"date": day, "slot": slot, "at": "08:00" if slot == "am" else "16:50", "title": title, "say": say,
          "sections": md_sections(md), "made": now.strftime("%Y-%m-%d %H:%M"), "note": "참고용 정보입니다. 투자 판단과 책임은 본인에게 있어요."}
     d = OUTDIR; d.mkdir(parents=True, exist_ok=True)

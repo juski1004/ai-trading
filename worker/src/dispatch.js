@@ -16,9 +16,10 @@ export function plan(ms) {
   const weekday = dow >= 1 && dow <= 5;
   if (weekday) {
     if (at === 6 * 60 + 40) out.push({ kind: "data", force: true });     // 2026-11-23 사용자: 앱 데이터 아침에 한 번 더 (날짜와 상관없이 실행)
-    if (at === 7 * 60 + 10) out.push({ kind: "report", slot: "am" });    // 본부장 오전 보고 (report.yml → 08:00 앱 알림)
+    // 2026-12-08 사용자: 본부장 보고는 주 2번 — 월요일 장 시작 전 '이번 주 추천입니다', 금요일 마감 후 '이번 주 결과 보고입니다'
+    if (dow === 1 && at === 7 * 60 + 10) out.push({ kind: "report", slot: "am" });    // 월 07:10 → 08:00 앱 알림
     if (at === 16 * 60 + 10 || at === 16 * 60 + 50) out.push({ kind: "data" });   // 장 마감 데이터 (오늘 것이 아니면 실행)
-    if (at === 16 * 60 + 40) out.push({ kind: "report", slot: "pm" });   // 본부장 오후 보고 (→ 16:50 앱 알림)
+    if (dow === 5 && at === 16 * 60 + 40) out.push({ kind: "report", slot: "pm" });   // 금 16:40 → 16:50 앱 알림
     if ((dow === 1 || dow === 3 || dow === 5) && (at === 17 * 60 + 30 || at === 17 * 60 + 40)) out.push({ kind: "hreel" }); // 그날의 기록 인스타 릴스 (영상 없거나 이미 올렸으면 건너뜀)
   }
   // 2026-11-23: 주식연구소 인스타 릴스(화·목 홍보, 토 공부)는 계정을 '그날의 기록'으로 바꿔 중단 → 타이머에서 뺌

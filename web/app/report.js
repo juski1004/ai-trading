@@ -130,7 +130,7 @@
     if (!ks.length) return "";
     const btn = k => { const m = MEMO[k], today = m.date === t.date;
       return `<button type="button" class="rp-mb" data-memo="${k}"><b>${k === "am" ? "오전" : "오후"} 보고</b><small>${today ? "오늘" : esc(m.date.slice(5).replace("-", "."))} ${esc(m.at)} · ${esc((m.title || "").split("·").slice(1).join("·").trim() || m.title)}</small></button>`; };
-    return `<section class="card rp-home"><div class="rp-hrow"><img src="${img(D().id)}" alt=""><div><h2>${esc(D().name)} 본부장 보고</h2><p class="sub">오전 08:00 미국장·뉴스 · 오후 16:50 한국장 마감 · 추천 종목</p></div></div>
+    return `<section class="card rp-home"><div class="rp-hrow"><img src="${img(D().id)}" alt=""><div><h2>${esc(D().name)} 본부장 보고</h2><p class="sub">월 08:00 이번 주 추천 · 금 16:50 이번 주 결과</p></div></div>
       <div class="rp-mbs">${ks.map(btn).join("")}</div><a class="pclink" href="#reports" style="margin-top:10px;display:inline-block">지난 보고 모아 보기 ›</a></section>`;
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-memo]"); if (b) { set("rp.memo." + b.dataset.memo, kst().date); openMemo(b.dataset.memo); } });
@@ -276,7 +276,7 @@
       if (t && t.min >= BRIEF_AT && get("rp.brief") !== DATE) return check();
       if (PICK && PICK.found && t && t.min >= PICK_AT) { location.hash = "pick"; return; }
       if (t && t.min >= BRIEF_AT) { openBriefOverlay(); return; }
-      alert("오늘 알림: 08:00 본부장 오전 보고(미국장·뉴스), 16:50 오후 보고(한국장), 18:00 브리핑, 18:10 알파의 선택.");
+      alert("알림: 월요일 08:00 이번 주 추천, 금요일 16:50 이번 주 결과 보고.");
     };
     top.insertBefore(b, help);
   });

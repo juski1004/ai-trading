@@ -76,6 +76,17 @@ a{color:var(--lav-d)}
 
 /* 종목 화면 안의 PC 계산 화면(접어 두고 열 때만 불러옴) */
 .arena{display:block;width:100%;height:1400px;border:0;margin-top:12px;background:#fff;border-radius:16px}
+.vd .vd-top{display:flex;gap:22px;align-items:flex-end}.vd .k{font-size:12px;color:var(--muted);font-weight:700}
+.vd-pts{font-size:34px;font-weight:800;line-height:1.1}.vd-pts small{font-size:14px;margin-left:2px}.vd-cnt{font-size:18px;font-weight:800;margin-top:4px}
+.vd-ok{color:#13834b}.vd-no{color:#c0392b}.vd-time{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}.vd-time b{display:block;font-size:15.5px;margin-top:2px}
+.vd-time.pos{background:#e9f8ef}.vd-time.pos b{color:#13834b}.vd-time.neg{background:#fdecec}.vd-time.neg b{color:#c0392b}
+.vd-list{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.vd-list li{font-size:13px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;min-width:0}.vd-list li b{width:16px}
+.vd-list li.ok b{color:#13834b}.vd-list li.no{color:var(--muted)}.vd-list li.no b{color:#c0392b}.vd-list small{flex-basis:100%;padding-left:20px;font-weight:500;color:var(--muted);font-size:11.5px}
+.vd-tag{font-size:11px;font-weight:700;margin-top:3px;color:var(--muted)}.vd-tag.pos{color:#13834b}.vd-tag.neg{color:#c0392b}
+.more-all>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}.more-all>summary::-webkit-details-marker{display:none}
+.more-all>summary::after{content:"열기";font-size:12.5px;font-weight:700;color:var(--ink);background:var(--gold-g);border-radius:20px;padding:5px 12px;flex:none}.more-all[open]>summary::after{content:"접기";background:var(--soft);color:var(--muted)}
+.more-all[open]>.card{margin-top:12px;box-shadow:none;border:1px solid var(--line,#eee)}
 .judge summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .judge summary::-webkit-details-marker{display:none}
 .judge summary::after{content:"열기";font-size:12.5px;font-weight:700;color:var(--ink);background:var(--gold-g);border-radius:20px;padding:5px 12px;flex:none}
@@ -242,10 +253,10 @@ img[src*="img/team/egen."]{object-position:50% 2%!important}img[src*="img/team/j
 <div class="gd" id="guide" role="dialog" aria-modal="true" aria-labelledby="gdTitle" hidden>
  <div class="gdbox">
   <h2 id="gdTitle">AI 투자연구소 사용법</h2>
-  <p class="lead"><b>나만 쓰는 AI 투자 연구 앱</b>이에요. 정서연 본부장이 하루 두 번 보고하고, 매주 월요일 추천 종목을 내요. 그 추천을 그대로 따랐다면 얼마를 벌었는지 모의로 계속 기록해서, 실제로 믿고 투자해도 될지 판단하게 도와요. 진짜 돈은 쓰지 않아요.</p>
+  <p class="lead"><b>나만 쓰는 AI 투자 연구 앱</b>이에요. 정서연 본부장이 매주 두 번 보고해요: 월요일 장 시작 전 '이번 주 추천', 금요일 마감 후 '이번 주 결과'. 그 추천을 그대로 따랐다면 얼마를 벌었는지 모의로 계속 기록해서, 실제로 믿고 투자해도 될지 판단하게 도와요. 진짜 돈은 쓰지 않아요.</p>
   <ol>
-   <li><b>홈</b>: 오늘 본부장 보고(오전 08:00 미국장·뉴스, 오후 16:50 한국장 마감), 이번 주 추천 성적, 알림, 장마감 브리핑을 봐요.</li>
-   <li><b>종목분석</b>: 종목을 찾아 AI 종합 점수, 참고 목표가·손절가, 차트, 재무, 뉴스 AI 요약, 본부장이 추천했던 기록을 봐요. ★로 관심 종목을 담으면 큰 움직임을 알려 드려요.</li>
+   <li><b>홈</b>: 본부장 보고(월 08:00 이번 주 추천, 금 16:50 이번 주 결과), 이번 주 추천 성적, 알림, 장마감 브리핑을 봐요.</li>
+   <li><b>종목분석</b>: 종목을 찾으면 맨 위에 규칙 적합·부적합 개수, 최종 진입 타이밍, 현재 점수를 한눈에 보고, 자세한 분석(AI 종합 점수, 참고 목표가·손절가, 차트, 재무, 뉴스 AI 요약, 본부장이 추천했던 기록)은 펼쳐서 봐요. ★로 관심 종목을 담으면 큰 움직임을 알려 드려요.</li>
    <li><b>추천성적</b>: 월요일 추천대로 몇 주를 사고, 손절·익절 주문을 걸었다면 금요일에 얼마가 됐는지 한 장으로 보여 줘요. 실전 투자 기준 5가지도 여기서 확인해요.</li>
    <li><b>보고함</b>: 지난 오전·오후 보고를 날짜별로 다시 봐요.</li>
    <li>데이터는 평일 아침 06:40, 오후 16:10·16:50에 갱신돼요. 휴대폰 크롬 메뉴 → <b>홈 화면에 추가</b>하면 앱처럼 쓸 수 있어요.</li>
@@ -306,7 +317,7 @@ const pts=s=>Math.round((s+1)/2*100);  // -1~+1 → 0~100점
 /* AI 요약 한 줄 → 근거가 된 기사 찾기 (2026-10-30 사용자: 요약 문장도 누르면 기사 열리게). 글자 두 개씩 겹치는 정도로 가장 비슷한 제목 */
 function srcNews(line,news){const bg=t=>{t=String(t||'').replace(/[^가-힣A-Za-z0-9]/g,'');const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
   const a=bg(line);let best=null,bs=0;(news||[]).forEach(n=>{const b=bg(n.title);let k=0;b.forEach(x=>{if(a.has(x))k++});const sc=k/Math.max(4,Math.min(a.size,b.size));if(sc>bs){bs=sc;best=n}});return bs>=.18?best:null}
-let SC=null,META={},ERR=null,SUMM=null,LIST=null,FILTER='전체',Q='',LIMIT=20,PX=null;
+let SC=null,META={},ERR=null,SUMM=null,LIST=null,RULES=null,FILTER='전체',Q='',LIMIT=20,PX=null;
 /* 분석 종목(SC)에 없으면 거래 전용 시세(PX, 시가총액 상위 약 350종목)에서 찾음 */
 const stockOf=sym=>(SC&&SC.stocks[sym])||(PX&&PX.stocks&&PX.stocks[sym]&&{...PX.stocks[sym],lite:true})||null;
 window.stockOf=stockOf;
@@ -344,18 +355,31 @@ function home(){
 /* ---------- 준비 중 탭 ---------- */
 const soon=(ic,t,d)=>`<div class="card soon"><div class="ic" aria-hidden="true">${ic}</div><h2>${t}</h2><p>${d}</p></div>`;
 const lazy=async()=>{
-  if(SUMM&&LIST)return;
+  if(SUMM&&LIST&&RULES)return;
   const get=f=>fetch('../data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  const [a,b]=await Promise.all([SUMM?SUMM:get('summary.json'),LIST?LIST:get('listing.json')]);SUMM=a||{};LIST=b||[];
+  const [a,b,c]=await Promise.all([SUMM?SUMM:get('summary.json'),LIST?LIST:get('listing.json'),RULES?RULES:get('rules.json')]);SUMM=a||{};LIST=b||[];RULES=c||{stocks:{}};
   if(location.hash.startsWith('#analysis'))render();
 };
 const stars=x=>{const n=Math.round(x);return `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`};
 const ROLE={JOY:'시장 흐름',OSCAR:'수급·뉴스',RAY:'차트',MILES:'진입 자리'};
 const KN={NOVA:'한예린',JOY:'윤시아',OSCAR:'서하린',RAY:'차유나',MILES:'민채원',LLOYD:'강도윤',THEO:'정서연'};
-function rowHtml([sym,s],k){return `<li><button class="row" data-sym="${esc(sym)}" type="button">
+/* 2026-12-08 사용자: 분석 칸을 하나하나 열지 않아도 '규칙 적합·부적합 몇 개, 진입 타이밍, 현재 점수'를 한눈에 */
+const vOf=sym=>RULES&&RULES.stocks&&RULES.stocks[sym];
+const vShort=t=>(t||'').split(' · ')[0];
+function verdictCard(sym,s){
+  const v=vOf(sym);
+  if(!v)return `<section class="card vd"><h2>한눈에 판정</h2><p class="sub">${RULES?'이 종목은 판정 자료가 아직 없어요':'불러오는 중…'}</p></section>`;
+  const ch=c=>`<li class="${c.ok?'ok':'no'}"><b>${c.ok?'✓':'✕'}</b>${esc(c.r)}<small>${esc(c.why)}</small></li>`;
+  return `<section class="card vd"><div class="vd-top"><div><div class="k">현재 점수</div><div class="vd-pts num">${v.pts??pts(s.score)}<small>점</small></div></div>
+    <div><div class="k">규칙</div><div class="vd-cnt"><span class="vd-ok">적합 ${v.ok}</span> · <span class="vd-no">부적합 ${v.no}</span></div></div></div>
+    <div class="vd-time ${v.tone}"><div class="k">최종 진입 타이밍</div><b>${esc(v.timing)}</b></div>
+    <ul class="vd-list">${v.checks.filter(c=>c.ok).map(ch).join('')}${v.checks.filter(c=>!c.ok).map(ch).join('')}</ul>
+    <p class="sub" style="margin-top:6px">${esc(RULES.date||'')} 종가 기준 · 스스로 학습한 규칙 '${esc(RULES.rule||'')}' 포함 · 참고용</p></section>`;
+}
+function rowHtml([sym,s],k){const v=vOf(sym);return `<li><button class="row" data-sym="${esc(sym)}" type="button">
   <span class="rank num">${k+1}</span>
   <span style="min-width:0"><div class="nm">${esc(s.name)}</div><div class="meta num">${esc(s.code)} · <span class="${cls(s.chg)}">${pct(s.chg)}</span></div></span>
-  <span class="rt"><div class="px num">${won(s.price)}</div><div class="sc num"><b>${pts(s.score)}</b>점 <span class="chip ${s.label}">${s.label}</span></div></span></button></li>`}
+  <span class="rt"><div class="px num">${won(s.price)}</div><div class="sc num"><b>${pts(s.score)}</b>점 <span class="chip ${s.label}">${s.label}</span></div>${v?`<div class="vd-tag ${v.tone}">적합 ${v.ok}·부적합 ${v.no} · ${esc(vShort(v.timing))}</div>`:''}</span></button></li>`}
 function analysisList(){
   lazy();
   const S=Object.entries(SC.stocks),q=Q.trim().toLowerCase();
@@ -408,7 +432,9 @@ function analysisDetail(sym){
       <div><div class="dprice num">${won(s.price)}</div><div class="meta num ${cls(s.chg)}" style="text-align:right">${pct(s.chg)}</div></div></div>
     <p class="sub" style="margin-top:6px">${esc(SC.date)} 종가 기준</p>
   </section>
+  ${verdictCard(sym,s)}
   ${window.AppChart?AppChart.html(sym):spark(s)}
+  <details class="card more-all"><summary><div><h2>자세한 분석 보기</h2><p class="sub">점수 구성 · 매매 계획 · 소식 · 분석팀·재무·기술 지표</p></div></summary>
   <section class="card">
     <div class="big"><div class="ring" style="--p:${P};--rc:${rc}"><b class="num">${P}<small>점</small></b></div>
       <div><h2>AI 종합 점수 <span class="chip ${s.label}">${s.label}</span></h2><p class="sub">100점 만점, 50점이 중간이에요. 차트·거래량·시장 흐름·진입 자리를 합쳤어요.</p></div></div>
@@ -451,6 +477,7 @@ function analysisDetail(sym){
     ${window.Track?Pop.btn('📝','추천 기록','본부장이 추천했던 때',Track.detail(sym)):''}
     ${(()=>{const h=(window.Trace?Trace.detail(sym):'')+(window.Position?Position.detail(sym):'')+(window.Rebound?Rebound.detail(sym):'')+(window.Growth?Growth.detail(sym):'');return Pop.btn('🔎','발굴 신호','이 종목이 걸린 조건',h)})()}
   </div></section>
+  </details>
   <p class="note" style="text-align:center">참고 정보이며 투자 권유가 아니에요</p>`;
 }
 function analysis(sym){

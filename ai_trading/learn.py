@@ -17,6 +17,7 @@ import json
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 import pandas as pd
 
@@ -182,22 +183,75 @@ def pick_rows(n: int = 3) -> tuple[list[dict], dict]:
         df = bars(code)
         if len(df) < 200: continue
         rows.append(feats(df).iloc[-1].to_dict() | {"code": code, "name": name, "close": float(df.c.iloc[-1])})
-    L = pd.DataFrame(rows); filt, rank = RULES[rule]; g = L[filt(L)]
+    L = pd.DataFrame(rows); L["pct"] = _rank(L).rank(pct=True); filt, rank = RULES[rule]; g = L[filt(L)]
     g = g.assign(sc=rank(g)).nlargest(n, "sc")
+    sc = {v["code"]: v for v in (_get(SITE + "scores.json").get("stocks", {}) or {}).values()}
     out = []
     for _, r in g.iterrows():
-        e = r.close
+        e = r.close; v = verdict(r.to_dict(), sc.get(r.code), float(r.pct))
         out.append({"code": r.code, "name": r["name"], "entry": e, "target": round(e * (1 + TARGET / 100), -1), "stop": round(e * (1 + STOP / 100), -1),
                     "score": round(float(r.sc), 3), "label": "학습 규칙", "risk": "보통" if r.atr < 5 else "높음", "expect": "상승", "rule": rule,
-                    "why": [f"장기 상승 중 (120일선 대비 {r.d120:+.1f}%)", f"잠깐 눌림: 전날 {r.r1:+.1f}%, RSI {r.rsi:.0f}, 20일선 대비 {r.d20:+.1f}%",
-                            f"거래량 평소의 {r.vol1:.1f}배 (터진 매도 아님) · 하루 흔들림 {r.atr:.1f}%",
-                            f"규칙 '{rule}' (최근 2년 가상 매매 주평균 {(st.get('results', {}).get(rule, {}).get('recent', {}).get('avg', 0)):+.2f}%)"]})
+                    "verdict": v, "why": [verdict_line(v)]})
     return out, st
+
+
+# ---------- 한눈에 판정 (2026-12-08 사용자: "어느 규칙 몇 개 적합·몇 개 부적합, 최종 진입 타이밍, 현재 점수를 한눈에") ----------
+def _op(s: dict, agent: str) -> float:
+    return next((o["score"] for o in s.get("opinions", []) if o["agent"] == agent), 0.0)
+
+
+def verdict(f: dict, s: dict | None, pct: float | None) -> dict:
+    """f = feats 마지막 줄, s = 앱 scores.json 종목, pct = 이번 눌림 순위(0~1, 1이 가장 좋음).
+    규칙 9개(학습 3 + 앱 분석 6)를 적합/부적합으로, 진입 타이밍 한 줄."""
+    s = s or {}; chk = []
+    add = lambda name, ok, why: chk.append({"r": name, "ok": bool(ok), "why": why})
+    add("장기 상승", f["d120"] > 0, f"120일선 {f['d120']:+.1f}%")
+    hot = f["rsi"] >= 60 or f["d20"] >= 3 or f["r1"] >= 2
+    add("눌림 자리", not hot, f"RSI {f['rsi']:.0f} · 20일선 {f['d20']:+.1f}% · 전날 {f['r1']:+.1f}%")
+    add("거래량 정상", f["vol1"] < 1.3, f"평소의 {f['vol1']:.1f}배")
+    if s:
+        add("시장 흐름", _op(s, "JOY") >= 0, "코스피 흐름")
+        add("수급", _op(s, "OSCAR") >= 0, "거래량·수급 의견")
+        add("추세", _op(s, "RAY") >= 0, "이동평균·MACD")
+        add("재무", (s.get("fin_score") if s.get("fin_score") is not None else 2.5) >= 3, f"재무 {s.get('fin_score') if s.get('fin_score') is not None else '-'}/5")
+        add("위험도", s.get("risk", {}).get("level") != "높음", f"위험 {s.get('risk', {}).get('level', '-')}")
+    add("변동성 적당", 2 <= f["atr"] <= 8, f"하루 흔들림 {f['atr']:.1f}%")
+    ok = sum(c["ok"] for c in chk)
+    if f["d120"] <= 0: t, tone = "보류 · 장기 하락 추세 (120일선 아래)", "neg"
+    elif f["vol1"] >= 1.3 and f["r1"] < 0: t, tone = "기다리기 · 거래량 터진 매도, 하루 이틀 지켜보기", "neu"
+    elif hot: t, tone = "기다리기 · 단기 과열, 20일선 근처로 눌릴 때", "neu"
+    elif pct is not None and pct >= 0.85:
+        t, tone = ("진입 적기 · 위험 높음이라 비중 작게, 손절 -5%" if s.get("risk", {}).get("level") == "높음" else "진입 적기 · 다음 장 시가 근처, 손절 -5%"), "pos"
+    else: t, tone = "관심 · 조금 더 눌리면 진입", "neu"
+    pts = round((s.get("score", 0) + 1) / 2 * 100) if s else None
+    return {"ok": ok, "no": len(chk) - ok, "checks": chk, "timing": t, "tone": tone, "pts": pts,
+            "rank": None if pct is None else round(pct * 100)}
+
+
+def verdict_line(v: dict) -> str:
+    return f"규칙 적합 {v['ok']} · 부적합 {v['no']} · 진입: {v['timing']}" + (f" · 점수 {v['pts']}점" if v.get("pts") is not None else "")
+
+
+def rules_file(out: str, scores_path: str | None = None) -> str:
+    """앱용 data/rules.json: 종목마다 한눈에 판정."""
+    sc = json.load(open(scores_path, encoding="utf-8")) if scores_path else _get(SITE + "scores.json")
+    stocks = sc.get("stocks", {}); rows = []
+    for sym, s in stocks.items():
+        df = bars(s["code"])
+        if len(df) < 200: continue
+        rows.append(feats(df).iloc[-1].to_dict() | {"sym": sym})
+    L = pd.DataFrame(rows); L["pct"] = _rank(L).rank(pct=True)
+    st = load_study()
+    res = {r.sym: verdict(r.to_dict(), stocks[r.sym], float(r.pct)) for _, r in L.iterrows()}
+    j = {"date": sc.get("date"), "rule": st.get("rule") or DEFAULT, "stocks": res}
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
+    return f"rules: {len(res)}종목 → {out}"
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "study"
     if cmd == "study": print(study())
+    elif cmd == "rules": print(rules_file(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
     else:
         rows, st = pick_rows()
         for r in rows: print(r["name"], r["code"], f"{r['entry']:,.0f}", r["why"])

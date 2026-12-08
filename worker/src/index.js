@@ -83,7 +83,7 @@ export async function memoPush(slot, env) {
   if (await env.KV.get(key)) return { skip: "이미 보냄" };
   const m = await fetch(`${SITE}/data/report/${slot}.json?t=${Date.now()}`, { cf: { cacheTtl: 0 } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!m || m.date !== today) return { skip: "오늘 보고 아직 없음" };
-  const r = await broadcast(env, { title: `본부장 ${slot === "am" ? "오전" : "오후"} 보고`, body: (m.say && m.say[0]) || m.title, url: `./#memo/${slot}`, tag: `memo-${slot}` });
+  const r = await broadcast(env, { title: m.title || `본부장 ${slot === "am" ? "오전" : "오후"} 보고`, body: (m.say && m.say[0]) || m.title, url: `./#memo/${slot}`, tag: `memo-${slot}` });
   await env.KV.put(key, "1", { expirationTtl: 3 * 86400 });
   return r;
 }

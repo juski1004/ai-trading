@@ -67,6 +67,8 @@ jobs:
             (git archive origin/site data/reel | tar -x -C web) 2>/dev/null || echo "미리 만든 릴스 없음"
             (git archive origin/site data/study | tar -x -C web) 2>/dev/null || echo "미리 만든 공부 릴스 없음"
             (git archive origin/site data/report | tar -x -C web) 2>/dev/null || echo "본부장 보고 없음"   # 2026-11-23 개인 보고 (report-publish.yml)
+            # 2026-12-08 사용자: 종목마다 '규칙 적합·부적합 몇 개, 진입 타이밍, 점수' 한눈에 (앱 종목 화면 맨 위)
+            REPORT_STATE=web/data/report/picks timeout 600 python -m ai_trading.learn rules web/data/rules.json web/data/scores.json || echo "[한눈에 판정 실패]"
           elif [ "$CMD" = "cycle" ] && [ ! -f game/state.json ]; then
             echo "진행 중인 게임이 없어 건너뜀"
           else
