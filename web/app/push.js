@@ -60,7 +60,7 @@
       off: '<button class="cta" type="button" data-push="on">알림 켜기</button>',
       on: '<p class="sub">✅ 켜져 있어요.</p><button class="cta sub2" type="button" data-push="off">알림 끄기</button>',
     }[state];
-    return `<section class="card" id="pushCard"><div class="hd"><h2>앱 밖 알림</h2><span class="sub">월 08:00 · 금 16:50</span></div>
+    return `<section class="card" id="pushCard"><div class="hd"><h2>앱 밖 알림</h2><span class="sub">평일 08:00 · 16:50</span></div>
       <p class="sub" style="margin:0 0 10px">앱을 닫아도 본부장 오전·오후 보고가 오면 알려 드려요.</p>${body}
       ${msg ? `<p class="g-msg" role="status">${esc(msg)}</p>` : ""}
     </section>`;
