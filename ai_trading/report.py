@@ -38,12 +38,29 @@ def get(url: str) -> dict:
 
 
 def yahoo(sym: str) -> dict:
-    """최근 2거래일 종가로 등락률."""
-    j = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=5d&interval=1d")["chart"]["result"][0]
-    c = [x for x in j["indicators"]["quote"][0]["close"] if x is not None]
-    last, prev = c[-1], c[-2]
-    day = dt.datetime.fromtimestamp(j["meta"]["regularMarketTime"], dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-5))).date()
-    return {"v": round(last, 2), "chg": round((last / prev - 1) * 100, 2), "date": str(day)}
+    """최근 2거래일 종가로 등락률.
+
+    선물(CL=F·GC=F)은 range=5d 에서 빈 quote 를 돌려줘 range=1mo 로 받고,
+    close 배열이 비어도 meta 가격으로 폴백해 보고 전체가 죽지 않게 한다.
+    """
+    j = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1mo&interval=1d")["chart"]["result"][0]
+    meta = j.get("meta") or {}
+    quote = ((j.get("indicators") or {}).get("quote") or [{}])[0] or {}
+    c = [x for x in (quote.get("close") or []) if x is not None]
+    if len(c) >= 2:
+        last, prev = c[-1], c[-2]
+    elif len(c) == 1:
+        last = c[-1]
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose") or last
+    else:
+        last = meta.get("regularMarketPrice")
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose") or last
+        if last is None:
+            raise ValueError(f"yahoo {sym}: close/meta 가격 없음")
+    ts = meta.get("regularMarketTime")
+    day = (dt.datetime.fromtimestamp(ts, dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-5))).date()
+           if ts else dt.datetime.now(KST).date())
+    return {"v": round(last, 2), "chg": round((last / prev - 1) * 100, 2) if prev else 0.0, "date": str(day)}
 
 
 def num(s) -> float:
